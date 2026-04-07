@@ -1,0 +1,49 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ task.title }} - TaskFlow{% endblock %}
+
+{% block content %}
+<nav aria-label="breadcrumb">
+  <ol class="breadcrumb">
+    <li class="breadcrumb-item"><a href="{% url 'dashboard' %}">Dashboard</a></li>
+    <li class="breadcrumb-item"><a href="{% url 'task_list' %}">Tasks</a></li>
+    <li class="breadcrumb-item active" aria-current="page">{{ task.title }}</li>
+  </ol>
+</nav>
+
+<div class="card">
+    <div class="card-header bg-white d-flex justify-content-between align-items-center">
+        <h3 class="mb-0">{{ task.title }}</h3>
+        <div>
+            <a href="{% url 'task_update' task.pk %}" class="btn btn-sm btn-outline-secondary">Edit</a>
+            {% if user.is_superuser or 'Manager' in user.groups.all.values_list|join:'' %}
+            <a href="{% url 'task_delete' task.pk %}" class="btn btn-sm btn-outline-danger">Delete</a>
+            {% endif %}
+        </div>
+    </div>
+    <div class="card-body">
+        <div class="row">
+            <div class="col-md-8">
+                <h5>Description</h5>
+                <p>{{ task.description|linebreaks|default:"No description provided." }}</p>
+            </div>
+            <div class="col-md-4">
+                <div class="bg-light p-3 rounded">
+                    <p><strong>Status:</strong> 
+                        <span class="badge 
+                            {% if task.status == 'DONE' %}bg-success
+                            {% elif task.status == 'IN_PROGRESS' %}bg-warning text-dark
+                            {% else %}bg-secondary{% endif %}">
+                            {{ task.get_status_display }}
+                        </span>
+                    </p>
+                    <p><strong>Project:</strong> <a href="{% url 'project_detail' task.project.pk %}">{{ task.project.name }}</a></p>
+                    <p><strong>Assignee:</strong> {{ task.assignee.username|default:"Unassigned" }}</p>
+                    <p><strong>Created:</strong> {{ task.created_at|date:"M d, Y H:i" }}</p>
+                    <p><strong>Last Updated:</strong> {{ task.updated_at|date:"M d, Y H:i" }}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

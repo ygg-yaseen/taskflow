@@ -1,0 +1,59 @@
+{% extends 'base.html' %}
+
+{% block title %}Tasks - TaskFlow{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>Tasks</h2>
+    {% if user.is_superuser or 'Manager' in user.groups.all.values_list|join:'' %}
+        <a href="{% url 'task_create' %}" class="btn btn-primary">New Task</a>
+    {% endif %}
+</div>
+
+<div class="card">
+    <div class="card-body">
+        {% if tasks %}
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>Title</th>
+                        <th>Project</th>
+                        <th>Assignee</th>
+                        <th>Status</th>
+                        <th>Last Updated</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for task in tasks %}
+                    <tr>
+                        <td><a href="{% url 'task_detail' task.pk %}" class="text-decoration-none">{{ task.title }}</a></td>
+                        <td>{{ task.project.name }}</td>
+                        <td>{{ task.assignee.username|default:"Unassigned" }}</td>
+                        <td>
+                            <span class="badge 
+                                {% if task.status == 'DONE' %}bg-success
+                                {% elif task.status == 'IN_PROGRESS' %}bg-warning text-dark
+                                {% else %}bg-secondary{% endif %}">
+                                {{ task.get_status_display }}
+                            </span>
+                        </td>
+                        <td>{{ task.updated_at|date:"M d, Y" }}</td>
+                        <td>
+                            <a href="{% url 'task_update' task.pk %}" class="btn btn-sm btn-outline-secondary"><i class="bi bi-pencil"></i></a>
+                            {% if user.is_superuser or 'Manager' in user.groups.all.values_list|join:'' %}
+                            <a href="{% url 'task_delete' task.pk %}" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></a>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <p class="text-muted mb-0">No tasks available.</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
